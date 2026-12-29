@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free campaign budget & conversion calculators | BigSMM</title>
+<meta name="description" content="Plan a daily ad budget in INR, calculate conversion rates and check break-even orders. Free, private and instant.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f0;color:#123936;font:16px/1.5 system-ui}main{width:min(960px,92%);margin:3em auto}header,footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}a{color:#08675a;font-weight:700}header a{text-decoration:none;font-size:23px}h1{font-size:clamp(32px,6vw,54px);letter-spacing:-.05em;line-height:1.1;margin:40px 0 12px}h2{margin:0 0 16px;font-size:22px}section{background:white;border-radius:20px;padding:clamp(16px,3vw,30px);border:1px solid #dee6de}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:20px;margin:30px 0}label,output div{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}input,button{font:inherit;border:1px solid #afc7bd;border-radius:9px;padding:9px;background:#fff;color:inherit}input{width:36%;text-align:right}button{cursor:pointer}output{display:block;background:#103e39;color:white;padding:8px 16px;border-radius:14px;margin-top:22px}b{color:#c4f792;overflow-wrap:anywhere}small{display:block;margin-top:15px}summary{cursor:pointer;font-weight:700}footer{margin-top:36px;border-top:1px solid #cddbd1;padding-top:20px}
+</style>
+<main>
+<header><a href="https://bigsmm.in/">BigSMM</a><button type="reset" form="tools">Reset examples</button></header>
+<h1>Plan your campaign spend</h1>
+<p>Try the sample figures or enter your own. All amounts are in INR. Your numbers stay in this browser.</p>
+<form id="tools">
+<section><h2>01 &nbsp; Budget planner</h2>
+<label>Target orders<input type="number" min="1" value="12" required></label>
+<label>Enquiries that convert (%)<input type="number" min="0.01" step="0.01" max="100" value="20" required></label>
+<label>Ad limit per order (₹)<input type="number" min="0" step="0.01" value="300" required></label>
+<label>Campaign days<input type="number" min="1" value="6" required></label>
+<output aria-live="polite"></output>
+<small>Set the ad limit below the contribution per sale to leave room for other costs.</small></section>
+<section><h2>02 &nbsp; Conversion & break-even</h2>
+<label>Campaign costs (₹)<input type="number" min="0" step="0.01" value="3500" required></label>
+<label>Qualified enquiries<input type="number" min="0" value="60" required></label>
+<label>Converted enquiries<input type="number" min="0" value="10" required></label>
+<label>Contribution per sale (₹)<input type="number" min="0.01" step="0.01" value="400" required></label>
+<output aria-live="polite"></output>
+<small>Count one sale per converted enquiry. Contribution is sales price less variable costs before marketing.</small></section>
+</form>
+<details><summary>How do the calculations work?</summary>
+<p>Divide target orders by the conversion fraction and round up for required enquiries. Multiply orders by the ad limit for total spend, then divide by days for the daily average.</p>
+<p>Conversion is converted enquiries divided by qualified enquiries. Divide campaign costs by sales for cost per sale, or by contribution per sale and round up for break-even orders. Remaining contribution excludes fixed overheads. A dash means the rate is undefined.</p></details>
+<footer><a href="https://bigsmm.in/blog">BigSMM marketing guides</a><a href="https://github.com/BigsSMM/social-media-marketing-resources">Spreadsheet versions & examples ↗</a></footer>
+</main>
+<script>
+const form=document.querySelector('form')
+const money=n=>n.toLocaleString('en-IN',{style:'currency',currency:'INR'})
+function render(){
+ document.querySelectorAll('section').forEach((panel,i)=>{
+ const inputs=[...panel.querySelectorAll('input')]
+ const [a,b,c,d]=inputs.map(el=>el.valueAsNumber)
+ const out=panel.querySelector('output')
+ if(inputs.some(el=>!el.validity.valid||el.valueAsNumber>1e10)){out.textContent='Check the highlighted fields. Use positive values within 10 billion and whole counts.';return}
+ if(i&&c>b){out.textContent='Conversions cannot exceed enquiries.';return}
+ const rows=i?[
+ ['Conversion',b?(100*c/b).toFixed(2)+'%':'—'],
+ ['Cost per sale',c?money(a/c):'—'],
+ ['Break-even orders',Math.ceil(a/d)],
+ ['Remaining contribution',money(c*d-a)]
+ ]:[
+ ['Enquiries needed',Math.ceil(a*100/b)],
+ ['Max per enquiry',money(c*b/100)],
+ ['Total budget',money(a*c)],
+ ['Daily average',money(a*c/d)]]
+ out.innerHTML=rows.map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')
+ })
+}
+form.oninput=render
+form.onreset=()=>requestAnimationFrame(render)
+form.onsubmit=e=>e.preventDefault()
+render()
+</script></html>
